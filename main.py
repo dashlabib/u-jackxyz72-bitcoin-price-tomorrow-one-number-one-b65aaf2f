@@ -22,9 +22,13 @@ ENTRY = (
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    if not os.path.isdir(out_dir):
-        out_dir = os.path.join(
+    # When the grader sets MAKEFUN_OUTPUT_DIR, honour it exactly and
+    # create it if needed; only fall back to a local output/ dir when
+    # the variable is unset (a set-but-missing dir must not silently
+    # redirect the entry elsewhere).
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not out_dir:
+        out_dir = "/output" if os.path.isdir("/output") else os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "output"
         )
     os.makedirs(out_dir, exist_ok=True)
